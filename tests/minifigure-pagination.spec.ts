@@ -18,6 +18,7 @@ test('Dashboard requests aggregate minifigure statistics without downloading the
     return route.fulfill({ status: 404, json: {} })
   })
   await page.goto('/')
+  await expect(page.locator('.hero')).toBeVisible()
   const menu = page.getByRole('button', { name: 'Ouvrir le menu', exact: true })
   if (await menu.isVisible()) await menu.click()
   await page.getByRole('link', { name: 'Dashboard', exact: true }).click()

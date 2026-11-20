@@ -1,3 +1,4 @@
+import { StockSuggestion } from './StockSuggestion'
 import { useEffect, useMemo, useState } from 'react'
 import { Box, CheckCheck, ExternalLink, LoaderCircle, PackagePlus, RefreshCw, Trash2, X } from 'lucide-react'
 import { missingPartsApi } from '../api'
@@ -26,7 +27,7 @@ export function MissingPartsModal({ set, onClose, onChange }: Props) {
     const value = reference.trim()
     if (!value) { setCandidates([]); setSelectedId(''); setLookingUp(false); return }
     let active = true
-    setLookingUp(true); setError('')
+    setLookingUp(true); setError(''); setCandidates([]); setSelectedId('')
     const timer = window.setTimeout(async () => {
       try {
         const result = await missingPartsApi.lookup(value)
@@ -42,6 +43,10 @@ export function MissingPartsModal({ set, onClose, onChange }: Props) {
     return () => { active = false; window.clearTimeout(timer) }
   }, [reference])
 
+  const reloadParts = async () => {
+    const result = await missingPartsApi.list(set.id)
+    setItems(result); onChange(missingCount(result))
+  }
   const add = async () => {
     if (!selected) return
     setSaving(true); setError('')
@@ -93,7 +98,7 @@ export function MissingPartsModal({ set, onClose, onChange }: Props) {
     <div className="missing-parts-list"><h3>Suivi des pièces <span>{items ? missingCount(items) : 0} manquante{items && missingCount(items) > 1 ? 's' : ''}</span></h3>
       {items === null && <div className="part-lookup-status"><LoaderCircle /> Chargement…</div>}
       {items?.length === 0 && <p className="parts-empty">Aucune pièce enregistrée pour ce set.</p>}
-      {items?.map((item) => <article className={item.status === 'replaced' ? 'replaced' : ''} key={item.id}><span className="missing-part-image">{item.imageUrl ? <img src={item.imageUrl} alt="" /> : <Box />}</span><div><small>ÉLÉMENT {item.elementId} · × {item.quantity}</small><strong>{item.name}</strong>{item.status === 'missing' ? <em className={item.inStock ? 'available' : 'unavailable'}>{item.inStock ? 'Disponible chez LEGO Pick a Brick' : 'Indisponible chez LEGO'} · vérifié le {new Date(item.availabilityCheckedAt).toLocaleDateString('fr-FR')}</em> : <em className="available">Remplacée le {item.replacedAt ? new Date(item.replacedAt).toLocaleDateString('fr-FR') : ''} · {Number(item.replacementPrice || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</em>}</div><div className="missing-part-actions">{item.status === 'missing' && <><a href={`https://www.lego.com/fr-fr/pick-and-build/pick-a-brick?query=${item.elementId}`} target="_blank" rel="noreferrer" title="Voir chez LEGO"><ExternalLink /></a><button disabled={saving} onClick={() => void refresh(item.id)} title="Actualiser"><RefreshCw /></button><button disabled={saving} onClick={() => { setReplacementItem(item); setReplacementPrice('0'); setReplacementError('') }} title="Marquer comme remplacée"><CheckCheck /></button><button disabled={saving} onClick={() => void remove(item.id)} title="Retirer"><Trash2 /></button></>}</div></article>)}
+      {items?.map((item) => <article className={item.status === 'replaced' ? 'replaced' : ''} key={item.id}><span className="missing-part-image">{item.imageUrl ? <img src={item.imageUrl} alt="" /> : <Box />}</span><div><small>ÉLÉMENT {item.elementId} · × {item.quantity}</small><strong>{item.name}</strong>{item.status === 'missing' ? <em className={item.inStock ? 'available' : 'unavailable'}>{item.inStock ? 'Disponible chez LEGO Pick a Brick' : 'Indisponible chez LEGO'} · vérifié le {new Date(item.availabilityCheckedAt).toLocaleDateString('fr-FR')}</em> : <em className="available">{item.replacementSource === 'stock' ? 'Récupérée du stock le' : 'Remplacée le'} {item.replacedAt ? new Date(item.replacedAt).toLocaleDateString('fr-FR') : ''} · {Number(item.replacementPrice || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}</em>}</div><div className="missing-part-actions">{item.status === 'missing' && <><a href={`https://www.lego.com/fr-fr/pick-and-build/pick-a-brick?query=${item.elementId}`} target="_blank" rel="noreferrer" title="Voir chez LEGO"><ExternalLink /></a><button disabled={saving} onClick={() => void refresh(item.id)} title="Actualiser"><RefreshCw /></button><button disabled={saving} onClick={() => { setReplacementItem(item); setReplacementPrice('0'); setReplacementError('') }} title="Marquer comme remplacée"><CheckCheck /></button><button disabled={saving} onClick={() => void remove(item.id)} title="Retirer"><Trash2 /></button></>}</div><StockSuggestion part={item} disabled={saving} onUsed={reloadParts} /></article>)}
     </div>
     <div className="modal-actions"><button className="button ghost" onClick={onClose}>Fermer</button></div>
   </section></div>{replacementItem && <div className="replacement-price-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setReplacementItem(null)}><form className="replacement-price-modal" role="dialog" aria-modal="true" aria-labelledby="replacement-price-title" onSubmit={(event) => { event.preventDefault(); void replace() }}><div className="replacement-price-head"><div><span>PIÈCE REMPLACÉE</span><h3 id="replacement-price-title">Renseigner le coût</h3></div><button type="button" onClick={() => setReplacementItem(null)} aria-label="Fermer"><X /></button></div><div className="replacement-part-summary"><span>{replacementItem.imageUrl ? <img src={replacementItem.imageUrl} alt="" /> : <Box />}</span><div><small>ÉLÉMENT {replacementItem.elementId} · × {replacementItem.quantity}</small><strong>{replacementItem.name}</strong></div></div><label>Prix total payé (€)<input autoFocus required type="number" min="0" step="0.01" value={replacementPrice} onChange={(event) => { setReplacementPrice(event.target.value); setReplacementError('') }} /></label>{replacementError && <p className="form-error">{replacementError}</p>}<p>Ce montant sera ajouté à l’investissement total du set.</p><div className="modal-actions"><button type="button" className="button ghost" onClick={() => setReplacementItem(null)}>Annuler</button><button className="button primary" disabled={saving}><CheckCheck /> {saving ? 'Enregistrement…' : 'Confirmer le remplacement'}</button></div></form></div>}</>

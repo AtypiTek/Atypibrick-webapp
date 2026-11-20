@@ -1,3 +1,4 @@
+import type { SparePartPage } from './types'
 import { collectionMutation } from './collectionEvents'
 import type { CollectionFilters, CollectionSummary, InventoryOverview, InventorySession, LegoSet, LegoSetNameLookup, LegoSetPage, LegoSetPayload, LoginResponse, MissingPart, MissingPartsSetSummary, PickABrickPart, TokenPair, TrashItem, User } from './types'
 
@@ -126,4 +127,17 @@ export const authApi = {
     clearSession()
     window.dispatchEvent(new Event('atypibrick:unauthorized'))
   },
+}
+
+export const STOCK_CHANGED = 'atypibrick:stock-changed'
+async function stockMutation<T>(operation: Promise<T>): Promise<T> {
+  const result = await operation
+  window.dispatchEvent(new Event(STOCK_CHANGED))
+  return result
+}
+export const sparePartsApi = {
+  list: (q = '', offset = 0) => request<SparePartPage>(`/spare-parts?q=${encodeURIComponent(q)}&offset=${offset}`),
+  add: (elementId: string, quantity: number, sourceSetId?: string) => stockMutation(request('/spare-parts', { method: 'POST', body: JSON.stringify({ elementId, quantity, sourceSetId: sourceSetId || null }) })),
+  update: (id: string, quantity: number, version: number) => stockMutation(request(`/spare-parts/${id}`, { method: 'PUT', body: JSON.stringify({ quantity, version }) })),
+  use: (id: string, quantity: number) => collectionMutation(stockMutation(request(`/parts/${id}/use-stock`, { method: 'POST', body: JSON.stringify({ quantity }) }))),
 }

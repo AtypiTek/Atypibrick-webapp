@@ -1,3 +1,4 @@
+import { StockSuggestion } from './StockSuggestion'
 import { useEffect, useMemo, useState } from 'react'
 import { Box, Download, LoaderCircle, Puzzle, ExternalLink } from 'lucide-react'
 import { missingPartsApi } from '../api'
@@ -42,6 +43,7 @@ export function PickABrickPage() {
       <div className="pick-parts" role="region" aria-label={`Pièces manquantes de ${group.setName}`} tabIndex={0}>{group.parts.map((part) => <article className="pick-part-card" key={part.id}>
         <div className="pick-part-image">{part.imageUrl ? <img src={part.imageUrl} alt={part.name} loading="lazy" /> : <Box />}</div>
         <small>ÉLÉMENT {part.elementId}<br />DESIGN {part.designId}</small><h3>{part.name}</h3><b>× {part.quantity}</b><span className={part.inStock ? 'available' : 'unavailable'}>{part.inStock ? 'Disponible' : 'Indisponible'}</span>
+        <StockSuggestion part={part} onUsed={async () => setGroups(await missingPartsApi.overview())} />
         <a className="button ghost" href={`https://www.lego.com/fr-fr/pick-and-build/pick-a-brick?query=${encodeURIComponent(part.elementId)}`} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Voir chez LEGO</a>
       </article>)}</div>
     </article>)}</div>

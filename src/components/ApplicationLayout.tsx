@@ -20,6 +20,7 @@ export function ApplicationLayout({ user, onLogout, children }: { user: User; on
     { to: paths.minifigures, label: 'Mes Minifigurines', icon: <UserRound /> },
     { to: paths.mocs, label: 'MOCs', icon: <Box /> },
     { to: paths.pickabrick, label: 'Pick a Brick', icon: <Puzzle /> },
+    { to: paths.stock, label: 'Pièces supplémentaires', icon: <Box /> },
     { to: paths.trash, label: 'Corbeille', icon: <Trash2 /> },
   ]
   return <div className="app-shell"><aside className={`sidebar ${menuOpen ? 'open' : ''}`}>

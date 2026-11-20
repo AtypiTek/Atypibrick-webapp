@@ -48,6 +48,7 @@ test('collect characters, duplicates, sealed boxes and restore an individual cop
     return json({}, 404)
   })
   await page.goto('/')
+  await expect(page.locator('.hero')).toBeVisible()
   const mobileMenu = page.getByRole('button', { name: 'Ouvrir le menu', exact: true })
   if (await mobileMenu.isVisible()) await mobileMenu.click()
   await page.getByRole('link', { name: 'Mes Minifigurines', exact: true }).click()

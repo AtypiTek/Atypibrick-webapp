@@ -10,6 +10,7 @@ import { emptyCollectionFilters, writeSetSelection } from './collectionFilters'
 import { paths } from './navigation'
 import type { CollectionFilters, User } from './types'
 
+const SparePartsPage = lazy(() => import('./components/SparePartsPage'))
 const SetsPage = lazy(() => import('./components/SetsPage'))
 const DashboardPage = lazy(() => import('./components/DashboardPage').then((module) => ({ default: module.DashboardPage })))
 const MinifiguresPage = lazy(() => import('./components/MinifiguresPage'))
@@ -25,6 +26,7 @@ function Application({ user, onLogout }: { user: User; onLogout: () => Promise<v
   const selectStatistic = (selection: Partial<CollectionFilters>) => navigate(`${paths.sets}?${writeSetSelection('', { ...emptyCollectionFilters, ...selection })}#collection`)
   return <ApplicationLayout user={user} onLogout={onLogout}><Suspense fallback={<p role="status">Chargement de la page…</p>}><Routes>
     <Route path="/" element={<Navigate replace to={`${paths.sets}${location.search}${location.hash}`} />} />
+    <Route path={paths.stock} element={<SparePartsPage />} />
     <Route path={paths.sets} element={<SetsPage account={user.email} totals={summary} summaryError={error} reloadSummary={reload} />} />
     <Route path={paths.dashboard} element={<DashboardPage onSelect={selectStatistic} summary={summary} summaryError={error} onRetrySummary={reload} />} />
     <Route path={paths.minifigures} element={<MinifiguresPage />} />

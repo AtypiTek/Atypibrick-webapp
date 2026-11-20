@@ -57,7 +57,7 @@ Après une mutation, les compteurs et les pages sont actualisés. Les réponses 
 
 ## Pages et navigation
 
-React Router fournit six pages accessibles directement, y compris après un rechargement :
+React Router fournit sept pages accessibles directement, y compris après un rechargement :
 
 | Page | URL |
 | --- | --- |
@@ -67,6 +67,7 @@ React Router fournit six pages accessibles directement, y compris après un rech
 | MOCs | `/mocs` |
 | Pick a Brick | `/pick-a-brick` |
 | Corbeille | `/corbeille` |
+| Pièces supplémentaires | `/pieces-supplementaires` |
 
 La racine redirige vers `/sets` en conservant les paramètres et l’ancre. Une URL inconnue affiche une page introuvable. La connexion conserve la page demandée. Le serveur doit servir `index.html` pour les routes applicatives ; les configurations Nginx du dépôt et le conteneur de production appliquent déjà ce comportement.
 
@@ -77,3 +78,21 @@ Les recherches, tris et filtres des sets sont dans les paramètres d’URL, par 
 `SetActionsProvider` partage les fenêtres d’ajout, de modification, d’inventaire et de pièces manquantes. `NotificationsProvider` gère les confirmations, erreurs et annulations de suppression ; ces dernières restent accessibles lorsqu’on change de page. Les pages et les fenêtres des sets sont chargées à la demande.
 
 Les tests `routing.spec.ts` couvrent les six liens directs, les rechargements, la connexion depuis un lien, les filtres partageables, l’historique et l’annulation après changement de page, sur ordinateur et mobile.
+
+
+## Stock de pièces supplémentaires
+
+La page `/pieces-supplementaires` permet de rechercher un élément LEGO précis,
+d’ajouter une quantité, de consulter le stock paginé et de corriger les quantités
+(zéro retire le lot de l’affichage). Le lien « Pièces supplémentaires » sur une
+carte de set LEGO préremplit le set d’origine ; les lots conservent cette origine.
+La référence d’élément distingue la forme et la couleur, contrairement au seul
+design. Le suivi des pièces reste réservé aux éléments LEGO.
+
+Après l’ajout d’une pièce manquante, le suivi propose « Récupérer du stock » si
+l’élément est disponible. Le même accès est présent sur Pick a Brick. La quantité
+est choisie explicitement ; un manque peut être couvert partiellement. Après
+confirmation, stock et pièces manquantes sont relus. L’historique distingue les
+pièces récupérées du stock des achats, avec zéro coût supplémentaire. Les conflits
+de quantité sont vérifiés côté serveur. Une modification du stock seule ne
+recharge pas les statistiques ; son utilisation dans un set les actualise.

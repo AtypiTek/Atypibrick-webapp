@@ -34,5 +34,8 @@ export type InventorySession = { id: string; status: 'active' | 'completed'; cre
 export type InventoryOverview = { active: InventorySession | null; history: InventorySession[] }
 export type TrashItem = LegoSet & { deletedAt: string; expiresAt: string }
 export type PickABrickPart = { elementId: string; designId: string; name: string; imageUrl: string | null; inStock: boolean; price: string | null; currency: string | null; deliveryChannel: string | null }
-export type MissingPart = PickABrickPart & { id: string; legoSetId: string; quantity: number; status: 'missing' | 'replaced'; availabilityCheckedAt: string; replacementPrice: string | null; replacedAt: string | null }
+export type MissingPart = PickABrickPart & { id: string; legoSetId: string; quantity: number; status: 'missing' | 'replaced'; stockQuantity?: number; replacementSource?: 'stock' | 'purchase' | null; availabilityCheckedAt: string; replacementPrice: string | null; replacedAt: string | null }
 export type MissingPartsSetSummary = { setId: string; setNumber: string; setName: string; parts: MissingPart[]; totalQuantity: number }
+
+export type SparePart = { id: string; elementId: string; designId: string; name: string; imageUrl: string | null; quantity: number; version: number; sourceSetId: string | null; sourceSetName: string | null; sourceSetNumber: string | null }
+export type SparePartPage = { items: SparePart[]; totalQuantity: number; hasMore: boolean; nextOffset: number | null }
