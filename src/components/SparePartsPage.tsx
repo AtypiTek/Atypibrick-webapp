@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Box, Check, PackagePlus, Search, Trash2 } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { missingPartsApi, sparePartsApi, STOCK_CHANGED } from '../api'
-import type { PickABrickPart, SparePart, SparePartPage } from '../types'
+import type { PickABrickPart, SparePart, SparePartGroup, SparePartPage } from '../types'
 import { useNotifications } from './NotificationsProvider'
 
-function StockCard({ item }: { item: SparePart }) {
+function StockLotEdit({ item }: { item: SparePart }) {
   const { notify } = useNotifications()
   const [quantity, setQuantity] = useState(item.quantity)
   const [busy, setBusy] = useState(false)
@@ -19,20 +19,9 @@ function StockCard({ item }: { item: SparePart }) {
     catch (reason) { notify(reason instanceof Error ? reason.message : 'Modification impossible.', { error: true }); window.dispatchEvent(new Event(STOCK_CHANGED)) }
     finally { pending.current = false; setBusy(false) }
   }
-  const source = item.sourceSetNumber
-    ? `Issu de #${item.sourceSetNumber} · ${item.sourceSetName}`
-    : 'Stock personnel'
   const action = quantity === 0 ? 'Retirer du stock' : 'Enregistrer'
 
-  return <article className="stock-card">
-    <div className="stock-visual">
-      {item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" /> : <Box />}
-      <span className="stock-quantity" aria-label={`${item.quantity} en stock`}>×{item.quantity}</span>
-    </div>
-    <div className="stock-card-body">
-      <small>Élément {item.elementId} · Design {item.designId}</small>
-      <h3 title={item.name}>{item.name}</h3>
-      <p title={source}>{source}</p>
+  return (
       <form className="stock-card-edit" onSubmit={(event) => { event.preventDefault(); void save() }}>
         <label htmlFor={`stock-quantity-${item.id}`}>Quantité</label>
         <input id={`stock-quantity-${item.id}`} aria-label={`Quantité en stock pour ${item.elementId}`}
@@ -43,6 +32,35 @@ function StockCard({ item }: { item: SparePart }) {
           {quantity === 0 ? <Trash2 size={15} /> : <Check size={16} />}
         </button>
       </form>
+  )
+}
+
+function stockSource(item: SparePart) {
+  return item.sourceSetNumber
+    ? `Issu de #${item.sourceSetNumber} · ${item.sourceSetName}`
+    : 'Stock personnel'
+}
+
+function StockCard({ item }: { item: SparePartGroup }) {
+  const sources = [...new Set(item.lots.map(stockSource))]
+  return <article className="stock-card">
+    <div className="stock-visual">
+      {item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" /> : <Box />}
+      <span className="stock-quantity" aria-label={`${item.quantity} en stock`}>×{item.quantity}</span>
+    </div>
+    <div className="stock-card-body">
+      <small>Élément {item.elementId} · Design {item.designId}</small>
+      <h3 title={item.name}>{item.name}</h3>
+      {item.lots.length === 1 ? <>
+        <p title={sources[0]}>{sources[0]}</p>
+        <StockLotEdit item={item.lots[0]} />
+      </> : <details className="stock-lots">
+        <summary>{sources.length > 1 ? `${sources.length} origines` : sources[0]} · ${item.lots.length} lots</summary>
+        {item.lots.map((lot) => <div key={lot.id} className="stock-lot">
+          <small>{stockSource(lot)}</small>
+          <StockLotEdit item={lot} />
+        </div>)}
+      </details>}
     </div>
   </article>
 }
@@ -107,6 +125,6 @@ export default function SparePartsPage() {
       {sourceId && <SetInventoryPicker key={sourceId} setId={sourceId} />}
     </section><div className="stock-heading"><h2>Mes réserves {page && <small>· {page.totalQuantity} pièce{page.totalQuantity > 1 ? 's' : ''}</small>}</h2><label className="stock-search"><Search size={17} aria-hidden="true" /><input aria-label="Rechercher dans le stock" placeholder="Rechercher dans le stock…" type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={120} /></label></div>
     {error && <div className="form-error" role="alert">{error}<button className="button ghost" onClick={() => setRevision((value) => value + 1)}>Réessayer</button></div>}{!page && !error && <p role="status">Chargement du stock…</p>}{page?.items.length === 0 && <p className="parts-empty">{query ? 'Aucune pièce ne correspond à votre recherche.' : 'Votre stock est vide. Ajoutez les pièces restantes de vos montages.'}</p>}
-    <div className="stock-grid">{page?.items.map((item) => <StockCard key={item.id} item={item} />)}</div>{page?.hasMore && <button className="button ghost" disabled={moreBusy} onClick={() => void more()}>Charger plus de pièces</button>}
+    <div className="stock-grid">{page?.items.map((item) => <StockCard key={item.elementId} item={item} />)}</div>{page?.hasMore && <button className="button ghost" disabled={moreBusy} onClick={() => void more()}>Charger plus de pièces</button>}
   </section>
 }

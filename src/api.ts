@@ -137,7 +137,7 @@ async function stockMutation<T>(operation: Promise<T>): Promise<T> {
 }
 export const sparePartsApi = {
   inventory: (setId: string) => request<SetInventoryPart[]>(`/spare-parts/sets/${encodeURIComponent(setId)}/inventory`),
-  list: (q = '', offset = 0) => request<SparePartPage>(`/spare-parts?q=${encodeURIComponent(q)}&offset=${offset}`),
+  list: (q = '', offset = 0) => request<SparePartPage>(`/spare-parts/grouped?q=${encodeURIComponent(q)}&offset=${offset}`),
   add: (elementId: string, quantity: number, sourceSetId?: string, fromInventory = false) => stockMutation(request('/spare-parts', { method: 'POST', body: JSON.stringify({ elementId, quantity, sourceSetId: sourceSetId || null, ...(fromInventory ? { fromInventory } : {}) }) })),
   update: (id: string, quantity: number, version: number) => stockMutation(request(`/spare-parts/${id}`, { method: 'PUT', body: JSON.stringify({ quantity, version }) })),
   use: (id: string, quantity: number) => collectionMutation(stockMutation(request(`/parts/${id}/use-stock`, { method: 'POST', body: JSON.stringify({ quantity }) }))),

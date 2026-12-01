@@ -38,6 +38,8 @@ export type MissingPart = PickABrickPart & { id: string; legoSetId: string; quan
 export type MissingPartsSetSummary = { setId: string; setNumber: string; setName: string; parts: MissingPart[]; totalQuantity: number }
 
 export type SparePart = { id: string; elementId: string; designId: string; name: string; imageUrl: string | null; quantity: number; version: number; sourceSetId: string | null; sourceSetName: string | null; sourceSetNumber: string | null }
-export type SparePartPage = { items: SparePart[]; totalQuantity: number; hasMore: boolean; nextOffset: number | null }
+export type SparePartPage = { items: SparePartGroup[]; totalQuantity: number; hasMore: boolean; nextOffset: number | null }
 
 export type SetInventoryPart = Pick<PickABrickPart, "elementId" | "designId" | "name" | "imageUrl"> & { color: string; isSpare: boolean }
+
+export type SparePartGroup = SparePart & { lots: SparePart[] }

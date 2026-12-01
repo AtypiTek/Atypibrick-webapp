@@ -170,3 +170,5 @@ footer{min-height:140px;width:min(1180px,calc(100% - 40px));margin:auto;border-t
 .stock-save{display:grid;place-items:center;width:30px;height:30px;flex-shrink:0;border:1px solid var(--line);background:#23211b;color:var(--accent)}
 .stock-save:disabled{opacity:.42}
 @media(max-width:650px){.stock-add{padding:14px}.stock-heading .stock-search{width:100%;max-width:none}.stock-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stock-card-body{padding:8px}}
+
+.stock-lots{margin-top:auto;font-size:11px;color:#aaa69b}.stock-lots summary{cursor:pointer;padding:7px 0;color:var(--accent);overflow-wrap:anywhere}.stock-lot{padding:7px 0;border-top:1px solid var(--line)}.stock-lot .stock-card-edit{border-top:0}

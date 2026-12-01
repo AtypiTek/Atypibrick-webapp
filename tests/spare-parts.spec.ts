@@ -24,7 +24,10 @@ async function setup(page: Page, conflict = false) {
     if (path === '/parts/lookup') return route.fulfill({ json: [candidate] })
     if (path === '/spare-parts' && method === 'POST') { stock += Number(body.quantity); return route.fulfill({ status: 201, json: { ok: true } }) }
     if (path === '/spare-parts/lot' && method === 'PUT') { stock = Number(body.quantity); version++; return route.fulfill({ status: 204 }) }
-    if (path === '/spare-parts') return route.fulfill({ json: { items: stock ? [{ ...candidate, id: 'lot', quantity: stock, version, sourceSetId: 's1', sourceSetNumber: '75192', sourceSetName: 'Falcon' }] : [], hasMore: false, nextOffset: null, totalQuantity: stock } })
+    if (path === '/spare-parts/grouped') {
+      const lot = { ...candidate, id: 'lot', quantity: stock, version, sourceSetId: 's1', sourceSetNumber: '75192', sourceSetName: 'Falcon' }
+      return route.fulfill({ json: { items: stock ? [{ ...lot, lots: [lot] }] : [], hasMore: false, nextOffset: null, totalQuantity: stock } })
+    }
     if (path === '/parts/sets/s1' && method === 'POST') {
       part = { ...candidate, id: 'p1', legoSetId: 's1', quantity: Number(body.quantity), status: 'missing', stockQuantity: stock, availabilityCheckedAt: '2026-11-20T10:00:00Z', replacementPrice: null, replacedAt: null }
       return route.fulfill({ status: 201, json: part })
