@@ -55,7 +55,7 @@ function StockCard({ item }: { item: SparePartGroup }) {
         <p title={sources[0]}>{sources[0]}</p>
         <StockLotEdit item={item.lots[0]} />
       </> : <details className="stock-lots">
-        <summary>{sources.length > 1 ? `${sources.length} origines` : sources[0]} · ${item.lots.length} lots</summary>
+        <summary>{sources.length > 1 ? `${sources.length} origines` : sources[0]} · {item.lots.length} lots</summary>
         {item.lots.map((lot) => <div key={lot.id} className="stock-lot">
           <small>{stockSource(lot)}</small>
           <StockLotEdit item={lot} />
