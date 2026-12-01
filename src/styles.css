@@ -141,3 +141,6 @@ footer{min-height:140px;width:min(1180px,calc(100% - 40px));margin:auto;border-t
 .set-inventory-grid button[aria-pressed=true]{border-color:var(--accent);background:#29241b}
 .set-inventory-grid .pick-part-image{height:82px;width:100%}
 .set-inventory-grid small{color:#aaa69b}
+
+.card-actions .missing-parts-action{position:relative}
+.missing-parts-count{position:absolute;top:0;right:0;min-width:14px;padding:0 3px;border-radius:8px;background:var(--accent);color:#141413;font-size:9px;font-weight:700;line-height:14px;text-align:center;pointer-events:none}
