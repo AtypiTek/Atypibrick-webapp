@@ -134,3 +134,10 @@ footer{min-height:140px;width:min(1180px,calc(100% - 40px));margin:auto;border-t
 @media(max-width:650px){.stock-add{padding:16px}.stock-heading{align-items:stretch;flex-direction:column}.stock-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stock-card{padding:12px}.stock-card .button{padding:10px;white-space:normal}.stock-heading label{max-width:none}.spare-parts-page h1{overflow-wrap:anywhere}}
 
 .sidebar-nav{min-height:0;overflow-y:auto;overscroll-behavior:contain}.sidebar-top,.sidebar-add,.sidebar-account{flex-shrink:0}
+
+.set-inventory-picker{display:grid;justify-items:start;gap:14px;margin-top:18px}
+.set-inventory-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,45%),1fr));gap:10px}
+.set-inventory-grid button{display:grid;align-content:start;gap:7px;min-width:0;padding:10px;text-align:left;background:#141413;color:inherit;border:1px solid var(--line);overflow-wrap:anywhere}
+.set-inventory-grid button[aria-pressed=true]{border-color:var(--accent);background:#29241b}
+.set-inventory-grid .pick-part-image{height:82px;width:100%}
+.set-inventory-grid small{color:#aaa69b}

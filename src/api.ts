@@ -1,4 +1,4 @@
-import type { SparePartPage } from './types'
+import type { SetInventoryPart, SparePartPage } from './types'
 import { collectionMutation } from './collectionEvents'
 import type { CollectionFilters, CollectionSummary, InventoryOverview, InventorySession, LegoSet, LegoSetNameLookup, LegoSetPage, LegoSetPayload, LoginResponse, MissingPart, MissingPartsSetSummary, PickABrickPart, TokenPair, TrashItem, User } from './types'
 
@@ -136,8 +136,9 @@ async function stockMutation<T>(operation: Promise<T>): Promise<T> {
   return result
 }
 export const sparePartsApi = {
+  inventory: (setId: string) => request<SetInventoryPart[]>(`/spare-parts/sets/${encodeURIComponent(setId)}/inventory`),
   list: (q = '', offset = 0) => request<SparePartPage>(`/spare-parts?q=${encodeURIComponent(q)}&offset=${offset}`),
-  add: (elementId: string, quantity: number, sourceSetId?: string) => stockMutation(request('/spare-parts', { method: 'POST', body: JSON.stringify({ elementId, quantity, sourceSetId: sourceSetId || null }) })),
+  add: (elementId: string, quantity: number, sourceSetId?: string, fromInventory = false) => stockMutation(request('/spare-parts', { method: 'POST', body: JSON.stringify({ elementId, quantity, sourceSetId: sourceSetId || null, ...(fromInventory ? { fromInventory } : {}) }) })),
   update: (id: string, quantity: number, version: number) => stockMutation(request(`/spare-parts/${id}`, { method: 'PUT', body: JSON.stringify({ quantity, version }) })),
   use: (id: string, quantity: number) => collectionMutation(stockMutation(request(`/parts/${id}/use-stock`, { method: 'POST', body: JSON.stringify({ quantity }) }))),
 }

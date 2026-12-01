@@ -39,3 +39,5 @@ export type MissingPartsSetSummary = { setId: string; setNumber: string; setName
 
 export type SparePart = { id: string; elementId: string; designId: string; name: string; imageUrl: string | null; quantity: number; version: number; sourceSetId: string | null; sourceSetName: string | null; sourceSetNumber: string | null }
 export type SparePartPage = { items: SparePart[]; totalQuantity: number; hasMore: boolean; nextOffset: number | null }
+
+export type SetInventoryPart = Pick<PickABrickPart, "elementId" | "designId" | "name" | "imageUrl"> & { color: string; isSpare: boolean }

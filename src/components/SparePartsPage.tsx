@@ -1,3 +1,4 @@
+import { SetInventoryPicker } from './SetInventoryPicker'
 import { useEffect, useRef, useState } from 'react'
 import { Box, PackagePlus } from 'lucide-react'
 import { useSearchParams } from 'react-router'
@@ -78,6 +79,7 @@ export default function SparePartsPage() {
       <div className="part-lookup"><label>Référence LEGO de la pièce<input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Ex. 300126" maxLength={40} /></label><label>Quantité<input type="number" min="1" max="999" value={quantity} onChange={(event) => setQuantity(Math.max(1, Math.min(999, Number(event.target.value) || 1)))} /></label></div>
       {looking && <p role="status">Recherche de la pièce…</p>}<div className="part-candidates">{candidates.map((part) => <button key={part.elementId} className={selectedId === part.elementId ? 'selected' : ''} onClick={() => setSelectedId(part.elementId)}><span>{part.imageUrl ? <img src={part.imageUrl} alt="" /> : <Box />}</span><div><small>ÉLÉMENT {part.elementId} · DESIGN {part.designId}</small><strong>{part.name}</strong></div></button>)}</div>
       {selectedId && !looking && <button className="button primary" disabled={saving} onClick={() => void add()}>{saving ? 'Enregistrement…' : 'Ajouter au stock'}</button>}{addError && <p className="form-error" role="alert">{addError}</p>}
+      {sourceId && <SetInventoryPicker key={sourceId} setId={sourceId} />}
     </section><div className="stock-heading"><h2>Mes réserves {page && <small>· {page.totalQuantity} pièce{page.totalQuantity > 1 ? 's' : ''}</small>}</h2><label>Rechercher dans le stock<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={120} /></label></div>
     {error && <div className="form-error" role="alert">{error}<button className="button ghost" onClick={() => setRevision((value) => value + 1)}>Réessayer</button></div>}{!page && !error && <p role="status">Chargement du stock…</p>}{page?.items.length === 0 && <p className="parts-empty">{query ? 'Aucune pièce ne correspond à votre recherche.' : 'Votre stock est vide. Ajoutez les pièces restantes de vos montages.'}</p>}
     <div className="stock-grid">{page?.items.map((item) => <StockCard key={item.id} item={item} />)}</div>{page?.hasMore && <button className="button ghost" disabled={moreBusy} onClick={() => void more()}>Charger plus de pièces</button>}

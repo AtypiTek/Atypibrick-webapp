@@ -17,6 +17,10 @@ async function setup(page: Page, conflict = false) {
     if (path === '/auth/me') return route.fulfill({ json: { email: 'stock@example.org' } })
     if (path === '/collection/summary') return route.fulfill({ json: { itemCount: 1, setCount: 1, totalParts: 100, totalInvested: '50', brands: [], themes: [], conditions: [], purchaseYears: [] } })
     if (path === '/collection') return route.fulfill({ json: { items: [set], hasMore: false, nextCursor: null } })
+    if (path === '/spare-parts/sets/s1/inventory') return route.fulfill({ json: [
+      { ...candidate, color: 'Black', isSpare: true },
+      { ...candidate, elementId: '300121', name: 'Brique rouge', color: 'Red', isSpare: false },
+    ] })
     if (path === '/parts/lookup') return route.fulfill({ json: [candidate] })
     if (path === '/spare-parts' && method === 'POST') { stock += Number(body.quantity); return route.fulfill({ status: 201, json: { ok: true } }) }
     if (path === '/spare-parts/lot' && method === 'PUT') { stock = Number(body.quantity); version++; return route.fulfill({ status: 204 }) }
@@ -96,4 +100,22 @@ test('Pick a Brick can recover stock and reports a concurrent stock conflict cle
   await expect(page.getByRole('alert')).toContainText('Stock insuffisant')
   await expect(page.locator('.pick-part-card')).toContainText('× 3')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+
+test('choose a spare by picture and color without typing its reference', async ({ page }) => {
+  const { requests } = await setup(page)
+  await page.goto('/pieces-supplementaires?setId=s1&setNumber=75192')
+  await page.getByRole('button', { name: 'Choisir parmi les pièces du set' }).click()
+  const grid = page.locator('.set-inventory-grid')
+  await expect(grid.getByRole('button').first()).toContainText('En rab')
+  await page.getByLabel('Couleur', { exact: true }).selectOption('Red')
+  await expect(grid.getByRole('button')).toHaveCount(1)
+  await grid.getByRole('button', { name: /Brique rouge/ }).click()
+  await page.getByLabel('Quantité sélectionnée').fill('3')
+  await page.getByRole('button', { name: 'Ajouter la pièce sélectionnée' }).click()
+  await expect(page.locator('.stock-heading')).toContainText('3 pièces')
+  expect(requests.find((request) => request.path === '/spare-parts')?.body).toEqual({
+    elementId: '300121', quantity: 3, sourceSetId: 's1', fromInventory: true,
+  })
 })
