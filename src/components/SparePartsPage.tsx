@@ -1,6 +1,6 @@
 import { SetInventoryPicker } from './SetInventoryPicker'
 import { useEffect, useRef, useState } from 'react'
-import { Box, PackagePlus } from 'lucide-react'
+import { Box, Check, PackagePlus, Search, Trash2 } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { missingPartsApi, sparePartsApi, STOCK_CHANGED } from '../api'
 import type { PickABrickPart, SparePart, SparePartPage } from '../types'
@@ -19,7 +19,32 @@ function StockCard({ item }: { item: SparePart }) {
     catch (reason) { notify(reason instanceof Error ? reason.message : 'Modification impossible.', { error: true }); window.dispatchEvent(new Event(STOCK_CHANGED)) }
     finally { pending.current = false; setBusy(false) }
   }
-  return <article className="pick-part-card stock-card"><div className="pick-part-image">{item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" /> : <Box />}</div><small>ÉLÉMENT {item.elementId} · DESIGN {item.designId}</small><h3>{item.name}</h3><p>{item.sourceSetNumber ? `Issu de #${item.sourceSetNumber} · ${item.sourceSetName}` : 'Stock personnel'}</p><form onSubmit={(event) => { event.preventDefault(); void save() }}><label>Quantité en stock<input aria-label={`Quantité en stock pour ${item.elementId}`} type="number" required min="0" max="999" value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} /></label><button className="button ghost" disabled={busy || quantity === item.quantity}>{busy ? 'Enregistrement…' : quantity === 0 ? 'Retirer du stock' : 'Enregistrer'}</button></form></article>
+  const source = item.sourceSetNumber
+    ? `Issu de #${item.sourceSetNumber} · ${item.sourceSetName}`
+    : 'Stock personnel'
+  const action = quantity === 0 ? 'Retirer du stock' : 'Enregistrer'
+
+  return <article className="stock-card">
+    <div className="stock-visual">
+      {item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" /> : <Box />}
+      <span className="stock-quantity" aria-label={`${item.quantity} en stock`}>×{item.quantity}</span>
+    </div>
+    <div className="stock-card-body">
+      <small>Élément {item.elementId} · Design {item.designId}</small>
+      <h3 title={item.name}>{item.name}</h3>
+      <p title={source}>{source}</p>
+      <form className="stock-card-edit" onSubmit={(event) => { event.preventDefault(); void save() }}>
+        <label htmlFor={`stock-quantity-${item.id}`}>Quantité</label>
+        <input id={`stock-quantity-${item.id}`} aria-label={`Quantité en stock pour ${item.elementId}`}
+          type="number" required min="0" max="999" value={Number.isNaN(quantity) ? '' : quantity}
+          onChange={(event) => setQuantity(event.target.valueAsNumber)} />
+        <button type="submit" className="stock-save" aria-label={busy ? 'Enregistrement…' : action}
+          title={action} disabled={busy || quantity === item.quantity}>
+          {quantity === 0 ? <Trash2 size={15} /> : <Check size={16} />}
+        </button>
+      </form>
+    </div>
+  </article>
 }
 
 export default function SparePartsPage() {
@@ -75,12 +100,12 @@ export default function SparePartsPage() {
     finally { if (generation.current === current) setMoreBusy(false) }
   }
   return <section className="spare-parts-page"><div className="pick-page-heading"><span className="eyebrow">MON STOCK LEGO</span><h1>Pièces <em>supplémentaires.</em></h1><p>Gardez les pièces restantes après un montage et utilisez-les pour compléter vos sets.</p></div>
-    <section className="stock-add"><h2><PackagePlus size={20} /> Ajouter au stock</h2>{sourceId && <p>Pièces restantes du set #{params.get('setNumber') || ''}. <button type="button" className="filter-toggle" onClick={() => setParams({})}>Enregistrer sans set d’origine</button></p>}<p>Utilisez la référence d’élément LEGO pour identifier exactement la pièce et sa couleur.</p>
+    <section className="stock-add"><h2><PackagePlus size={20} /> Ajouter au stock</h2>{sourceId && <p>Pièces restantes du set #{params.get('setNumber') || ''}. <button type="button" className="filter-toggle" onClick={() => setParams({})}>Enregistrer sans set d’origine</button></p>}
       <div className="part-lookup"><label>Référence LEGO de la pièce<input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Ex. 300126" maxLength={40} /></label><label>Quantité<input type="number" min="1" max="999" value={quantity} onChange={(event) => setQuantity(Math.max(1, Math.min(999, Number(event.target.value) || 1)))} /></label></div>
-      {looking && <p role="status">Recherche de la pièce…</p>}<div className="part-candidates">{candidates.map((part) => <button key={part.elementId} className={selectedId === part.elementId ? 'selected' : ''} onClick={() => setSelectedId(part.elementId)}><span>{part.imageUrl ? <img src={part.imageUrl} alt="" /> : <Box />}</span><div><small>ÉLÉMENT {part.elementId} · DESIGN {part.designId}</small><strong>{part.name}</strong></div></button>)}</div>
+      {looking && <p role="status">Recherche de la pièce…</p>}{candidates.length > 0 && <div className="part-candidates">{candidates.map((part) => <button key={part.elementId} className={selectedId === part.elementId ? 'selected' : ''} onClick={() => setSelectedId(part.elementId)}><span>{part.imageUrl ? <img src={part.imageUrl} alt="" /> : <Box />}</span><div><small>ÉLÉMENT {part.elementId} · DESIGN {part.designId}</small><strong>{part.name}</strong></div></button>)}</div>}
       {selectedId && !looking && <button className="button primary" disabled={saving} onClick={() => void add()}>{saving ? 'Enregistrement…' : 'Ajouter au stock'}</button>}{addError && <p className="form-error" role="alert">{addError}</p>}
       {sourceId && <SetInventoryPicker key={sourceId} setId={sourceId} />}
-    </section><div className="stock-heading"><h2>Mes réserves {page && <small>· {page.totalQuantity} pièce{page.totalQuantity > 1 ? 's' : ''}</small>}</h2><label>Rechercher dans le stock<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={120} /></label></div>
+    </section><div className="stock-heading"><h2>Mes réserves {page && <small>· {page.totalQuantity} pièce{page.totalQuantity > 1 ? 's' : ''}</small>}</h2><label className="stock-search"><Search size={17} aria-hidden="true" /><input aria-label="Rechercher dans le stock" placeholder="Rechercher dans le stock…" type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={120} /></label></div>
     {error && <div className="form-error" role="alert">{error}<button className="button ghost" onClick={() => setRevision((value) => value + 1)}>Réessayer</button></div>}{!page && !error && <p role="status">Chargement du stock…</p>}{page?.items.length === 0 && <p className="parts-empty">{query ? 'Aucune pièce ne correspond à votre recherche.' : 'Votre stock est vide. Ajoutez les pièces restantes de vos montages.'}</p>}
     <div className="stock-grid">{page?.items.map((item) => <StockCard key={item.id} item={item} />)}</div>{page?.hasMore && <button className="button ghost" disabled={moreBusy} onClick={() => void more()}>Charger plus de pièces</button>}
   </section>
