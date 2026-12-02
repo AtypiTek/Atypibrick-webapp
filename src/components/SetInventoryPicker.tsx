@@ -4,9 +4,8 @@ import { sparePartsApi } from '../api'
 import type { SetInventoryPart } from '../types'
 import { useNotifications } from './NotificationsProvider'
 
-export function SetInventoryPicker({ setId }: { setId: string }) {
+export function SetInventoryPicker({ setId, open, onOpenChange }: { setId: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { notify } = useNotifications()
-  const [open, setOpen] = useState(false)
   const [parts, setParts] = useState<SetInventoryPart[] | null>(null)
   const [loadError, setLoadError] = useState('')
   const [saveError, setSaveError] = useState('')
@@ -52,7 +51,7 @@ export function SetInventoryPicker({ setId }: { setId: string }) {
   const matching = parts?.filter((part) => !color || part.color === color) ?? []
 
   return <section className="set-inventory-picker">
-    <button type="button" className="button ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <button type="button" className="button ghost" aria-expanded={open} onClick={() => onOpenChange(!open)}>
       {open ? 'Masquer les pièces du set' : 'Choisir parmi les pièces du set'}
     </button>
     {open && <>

@@ -122,3 +122,20 @@ test('choose a spare by picture and color without typing its reference', async (
     elementId: '300121', quantity: 3, sourceSetId: 's1', fromInventory: true,
   })
 })
+
+test('a set number entered as a piece reference explains the difference and opens its inventory', async ({ page }) => {
+  const { requests } = await setup(page)
+  await page.route('**/parts/lookup?reference=10252', (route) => route.fulfill({ json: [] }))
+  await page.goto('/pieces-supplementaires?setId=s1&setNumber=10252')
+  await page.getByLabel('Référence LEGO de la pièce', { exact: true }).fill('10252')
+  await expect(page.getByRole('status').filter({ hasText: '10252 est le numéro du set' })).toBeVisible()
+  await expect(page.locator('.set-inventory-grid')).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await page.locator('.set-inventory-grid').getByRole('button', { name: /Brique noire/ }).click()
+  await page.getByRole('button', { name: 'Ajouter la pièce sélectionnée' }).click()
+  expect(requests.find((request) => request.path === '/spare-parts')?.body).toEqual({
+    elementId: '300126', quantity: 1, sourceSetId: 's1', fromInventory: true,
+  })
+  await page.getByLabel('Référence LEGO de la pièce', { exact: true }).fill('300126')
+  await expect(page.getByText('10252 est le numéro du set', { exact: false })).toHaveCount(0)
+})
